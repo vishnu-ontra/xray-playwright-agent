@@ -279,6 +279,11 @@ async function main() {
   await mkdir(path.join(cwd, '.agent-runs'), { recursive: true });
   const reportFile = path.join('.agent-runs', `${t.key}-${new Date().toISOString().replace(/[:.]/g, '-')}.md`);
   await writeFile(reportFile, report);
+  await writeFile(
+    path.join(cwd, '.agent-runs', `${t.key}-latest.json`),
+    JSON.stringify({ status: result.status, normalRuns, maxRuns: MAX_RUNS, flakeRepeat: FLAKE_REPEAT, costUsd: cost, turns, seconds,
+      summary: result.summary, assumptions: result.assumptions, history }, null, 2),
+  );
   console.log('\n' + report);
   console.log(`Report saved to ${reportFile}`);
   process.exit(result.status === 'passed' ? 0 : 1);

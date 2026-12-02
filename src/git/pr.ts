@@ -42,7 +42,7 @@ export interface DraftPrResult {
 async function git(cwd: string, ...args: string[]): Promise<string> {
   try {
     const { stdout } = await exec('git', args, { cwd, windowsHide: true, maxBuffer: 10 * 1024 * 1024 });
-    return stdout.trim();
+    return stdout.replace(/\s+$/, '');
   } catch (e: any) {
     const msg = (e.stderr || e.message || '').toString().trim();
     throw new Error(`git ${args.join(' ')} failed: ${msg}`);
@@ -138,7 +138,7 @@ export function buildPrBody(o: { test: XrayTest; specRel: string; specCode: stri
   ].join('\n');
 }
 
-async function githubCreatePull(a: { owner: string; repo: string; head: string; base: string; title: string; body: string; token: string }) {
+export async function githubCreatePull(a: { owner: string; repo: string; head: string; base: string; title: string; body: string; token: string }) {
   const res = await fetch(`https://api.github.com/repos/${a.owner}/${a.repo}/pulls`, {
     method: 'POST',
     headers: {
@@ -150,7 +150,13 @@ async function githubCreatePull(a: { owner: string; repo: string; head: string; 
     body: JSON.stringify({ title: a.title, head: a.head, base: a.base, body: a.body, draft: true }),
   });
   const text = await res.text();
-  if (!res.ok) throw new Error(`GitHub API ${res.status}: ${text.slice(0, 400)}`);
+  if (!res.ok) {
+    const hint =
+      res.status === 403 || res.status === 404
+        ? ' (token needs access to this repository with "Pull requests: Read and write")'
+        : res.status === 401 ? ' (token is invalid or expired)' : '';
+    throw new Error(`GitHub API ${res.status}${hint}: ${text.slice(0, 300)}`);
+  }
   return JSON.parse(text) as { html_url: string; number: number };
 }
 
@@ -218,9 +224,14 @@ export async function createDraftPr(o: DraftPrOptions): Promise<DraftPrResult> {
 
     const specCode = readFileSync(path.join(cwd, o.specRel), 'utf8');
     const body = buildPrBody({ test: t, specRel: o.specRel, specCode, files: fileList, run: o.run, jiraBaseUrl: o.jiraBaseUrl });
-    const pr = await (o.createPull ?? githubCreatePull)({
-      owner, repo, head: branch, base, title: `[${t.key}] Automate: ${t.summary}`, body, token: o.githubToken,
-    });
+    let pr;
+    try {
+      pr = await (o.createPull ?? githubCreatePull)({
+        owner, repo, head: branch, base, title: `[${t.key}] Automate: ${t.summary}`, body, token: o.githubToken,
+      });
+    } catch (e) {
+      throw new Error(`Branch ${branch} was pushed, but the PR could not be opened: ${(e as Error).message}. Fix the token, then run: npm run open-pr -- ${t.key}`);
+    }
     return { url: pr.html_url, number: pr.number, branch, base, files: fileList };
   } finally {
     // Leave the user on their original branch; committed files now live on the PR branch.

@@ -67,7 +67,8 @@ npm run agent -- SCRUM-5 --pr
 When the test passes, the agent commits only the files it changed (plus any untracked page objects the test
 imports, and the Xray fixture) to `xray/<KEY>-<summary>`, pushes, and opens a **draft** PR with an Xray-step →
 `test.step` table, the agent's assumptions, run history and a reviewer checklist. Failed or `possible_defect`
-runs don't get a PR. Afterwards you're back on your original branch, so the generated files live on the PR branch.
+runs don't get a PR. If the branch was pushed but the PR call failed (e.g. token permissions), fix the token and run
+`npm run open-pr -- SCRUM-5` to open the PR for the existing branch without rerunning the agent. Afterwards you're back on your original branch, so the generated files live on the PR branch.
 
 Page objects are shared between tests, so merge one PR and `git pull` before generating the next test that
 needs the same page objects. The PR step refuses to open a PR whose test imports a file that isn't present.

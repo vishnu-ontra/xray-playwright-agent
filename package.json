@@ -10,7 +10,8 @@
     "test": "playwright test",
     "typecheck": "tsc --noEmit",
     "agent": "tsx src/agent/run-agent.ts",
-    "test:guardrails": "tsx src/agent/guardrails.test.ts"
+    "test:guardrails": "tsx src/agent/guardrails.test.ts",
+    "open-pr": "tsx src/git/open-pr-cli.ts"
   },
   "engines": {
     "node": ">=18"
