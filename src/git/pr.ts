@@ -218,12 +218,14 @@ export async function createDraftPr(o: DraftPrOptions): Promise<DraftPrResult> {
     await git(cwd, 'add', '--', ...fileList);
     if (await gitOk(cwd, 'diff', '--cached', '--quiet')) throw new Error('Nothing to commit: the generated test is identical to what is already on the base branch.');
     const msg = `test(${t.key}): automate "${t.summary}"\n\nGenerated from Xray test ${t.key} by the Xray -> Playwright agent.\nStatus: ${o.run.status}; ${o.run.flakeRepeat}/${o.run.flakeRepeat} flakiness check.`;
+    // List only files that actually change in this commit (e.g. an unchanged fixture already on the base branch is dropped).
+    const committed = (await git(cwd, 'diff', '--cached', '--name-only')).split('\n').filter(Boolean).sort();
     await git(cwd, 'commit', '-m', msg, '--', ...fileList);
     await git(cwd, 'push', '-u', 'origin', branch);
     pushed = true;
 
     const specCode = readFileSync(path.join(cwd, o.specRel), 'utf8');
-    const body = buildPrBody({ test: t, specRel: o.specRel, specCode, files: fileList, run: o.run, jiraBaseUrl: o.jiraBaseUrl });
+    const body = buildPrBody({ test: t, specRel: o.specRel, specCode, files: committed, run: o.run, jiraBaseUrl: o.jiraBaseUrl });
     let pr;
     try {
       pr = await (o.createPull ?? githubCreatePull)({
@@ -232,7 +234,7 @@ export async function createDraftPr(o: DraftPrOptions): Promise<DraftPrResult> {
     } catch (e) {
       throw new Error(`Branch ${branch} was pushed, but the PR could not be opened: ${(e as Error).message}. Fix the token, then run: npm run open-pr -- ${t.key}`);
     }
-    return { url: pr.html_url, number: pr.number, branch, base, files: fileList };
+    return { url: pr.html_url, number: pr.number, branch, base, files: committed };
   } finally {
     // Leave the user on their original branch; committed files now live on the PR branch.
     await gitOk(cwd, 'switch', base);
