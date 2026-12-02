@@ -37,12 +37,26 @@ jobs:
       - name: Guardrail unit tests
         run: npm run test:guardrails
 
+      - name: Xray reporter unit tests
+        run: npm run test:report
+
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
       - name: Run Playwright tests
         run: npx playwright test
         env:
+          BASE_URL: https://www.saucedemo.com
+
+      # Record the run in Jira as an Xray Test Execution (main and manual runs only, not every PR push).
+      - name: Report results to Xray
+        if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+        run: npm run xray:report -- --skip-if-no-credentials
+        env:
+          XRAY_CLIENT_ID: ${{ secrets.XRAY_CLIENT_ID }}
+          XRAY_CLIENT_SECRET: ${{ secrets.XRAY_CLIENT_SECRET }}
+          XRAY_PROJECT_KEY: SCRUM
+          JIRA_BASE_URL: https://vickydass.atlassian.net
           BASE_URL: https://www.saucedemo.com
 
       - name: Upload HTML report

@@ -132,6 +132,21 @@ export class XrayClient {
     return keys.map((k) => tests.find((t) => t.key === k)!);
   }
 
+  /**
+   * Create (or update, if payload.testExecutionKey is set) a Test Execution from Xray JSON.
+   * Docs: https://docs.getxray.app/display/XRAYCLOUD/Import+Execution+Results+-+REST+v2
+   */
+  async importExecution(payload: unknown): Promise<{ id: string; key: string; self: string }> {
+    const token = await this.authenticate();
+    const res = await fetch(`${this.baseUrl}/api/v2/import/execution`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`Xray import failed: HTTP ${res.status} ${await safeText(res)}`);
+    return (await res.json()) as { id: string; key: string; self: string };
+  }
+
   async getTest(key: string): Promise<XrayTest> {
     return (await this.getTests([key]))[0];
   }

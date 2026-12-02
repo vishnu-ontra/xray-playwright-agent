@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "agent": "tsx src/agent/run-agent.ts",
     "test:guardrails": "tsx src/agent/guardrails.test.ts",
-    "open-pr": "tsx src/git/open-pr-cli.ts"
+    "open-pr": "tsx src/git/open-pr-cli.ts",
+    "xray:report": "tsx src/tools/report-to-xray-cli.ts",
+    "test:report": "tsx src/xray/report.test.ts"
   },
   "engines": {
     "node": ">=18"

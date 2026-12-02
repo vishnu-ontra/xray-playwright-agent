@@ -73,6 +73,21 @@ runs don't get a PR. If the branch was pushed but the PR call failed (e.g. token
 Page objects are shared between tests, so merge one PR and `git pull` before generating the next test that
 needs the same page objects. The PR step refuses to open a PR whose test imports a file that isn't present.
 
+## Step 5 — report results to Xray
+
+```bash
+npx playwright test
+npm run xray:report             # creates an Xray Test Execution in Jira
+npm run xray:report -- --dry-run   # builds test-results/xray-execution.json without sending
+npm run xray:report -- --execution SCRUM-12   # add results to an existing Test Execution
+```
+
+Every test tagged with a Jira key (`{ tag: '@SCRUM-5' }`) becomes a result in one Test Execution, with
+pass/fail per Xray step (from the `Step <n>:` test.step titles), the error for failed steps and the failure
+screenshot as evidence. Repeated runs of a test are folded into one result (FAILED if any attempt failed).
+Untagged tests (like the smoke test) are skipped. In CI this runs on pushes to `main` and manual runs when the
+repository secrets `XRAY_CLIENT_ID` and `XRAY_CLIENT_SECRET` are set.
+
 ## Project layout
 
 | Path | What it is |
@@ -81,6 +96,8 @@ needs the same page objects. The PR step refuses to open a PR whose test imports
 | `src/tools/fetch-xray-test-cli.ts` | CLI wrapper: fetch tests, write fixtures |
 | `src/tools/run-playwright.ts` | Runs a spec, returns pass/fail + first error + trace path |
 | `src/agent/run-agent.ts` | The agent: Claude Agent SDK + tools + hooks |
+| `src/xray/report.ts` | Playwright JSON → Xray execution payload |
+| `src/tools/report-to-xray-cli.ts` | `npm run xray:report` |
 | `src/git/pr.ts` | Branch, commit, push and draft-PR creation |
 | `src/agent/guardrails.ts` | Rules that block unsafe or test-weakening edits |
 | `tests/` | Playwright specs (generated ones are `tests/<KEY>.spec.ts`) |
