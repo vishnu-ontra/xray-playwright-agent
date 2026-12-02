@@ -1,0 +1,38 @@
+{
+  "key": "SCRUM-7",
+  "issueId": "10006",
+  "summary": "Add item to cart and complete checkout",
+  "description": "App under test: https://www.saucedemo.com\n\nVerifies a standard user can add a product to the cart and complete checkout.",
+  "labels": [
+    "checkout",
+    "e2e",
+    "saucedemo"
+  ],
+  "testType": "Manual",
+  "steps": [
+    {
+      "index": 1,
+      "action": "Log in as a standard user",
+      "data": "URL: https://www.saucedemo.com; Username: standard_user; Password: secret_sauce",
+      "expected": "Products page is displayed"
+    },
+    {
+      "index": 2,
+      "action": "Click Add to cart for the Sauce Labs Backpack",
+      "data": "Product: Sauce Labs Backpack",
+      "expected": "Shopping cart badge shows 1"
+    },
+    {
+      "index": 3,
+      "action": "Open the cart, click Checkout, enter your details and click Continue",
+      "data": "First name: Jane; Last name: Doe; Zip: 94105",
+      "expected": "Checkout: Overview lists Sauce Labs Backpack"
+    },
+    {
+      "index": 4,
+      "action": "Click Finish",
+      "data": "",
+      "expected": "\"Thank you for your order!\" confirmation is displayed"
+    }
+  ]
+}

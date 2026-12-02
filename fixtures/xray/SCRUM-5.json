@@ -1,0 +1,26 @@
+{
+  "key": "SCRUM-5",
+  "issueId": "10004",
+  "summary": "Login with valid credentials",
+  "description": "App under test: https://www.saucedemo.com\n\nVerifies a standard user can sign in and land on the Products page.",
+  "labels": [
+    "login",
+    "saucedemo",
+    "smoke"
+  ],
+  "testType": "Manual",
+  "steps": [
+    {
+      "index": 1,
+      "action": "Open the login page",
+      "data": "URL: https://www.saucedemo.com",
+      "expected": "Login page shows Username and Password fields and a Login button"
+    },
+    {
+      "index": 2,
+      "action": "Enter the username and password, then click Login",
+      "data": "Username: standard_user; Password: secret_sauce",
+      "expected": "User is redirected to /inventory.html and the page title shows Products"
+    }
+  ]
+}

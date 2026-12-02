@@ -1,0 +1,26 @@
+{
+  "key": "SCRUM-6",
+  "issueId": "10005",
+  "summary": "Locked-out user sees an error on login",
+  "description": "App under test: https://www.saucedemo.com\n\nVerifies a locked-out user cannot sign in and sees the lockout error.",
+  "labels": [
+    "login",
+    "negative",
+    "saucedemo"
+  ],
+  "testType": "Manual",
+  "steps": [
+    {
+      "index": 1,
+      "action": "Open the login page",
+      "data": "URL: https://www.saucedemo.com",
+      "expected": "Login page shows Username and Password fields and a Login button"
+    },
+    {
+      "index": 2,
+      "action": "Enter the username and password, then click Login",
+      "data": "Username: locked_out_user; Password: secret_sauce",
+      "expected": "Error message \"Epic sadface: Sorry, this user has been locked out.\" is shown and the user stays on the login page"
+    }
+  ]
+}
